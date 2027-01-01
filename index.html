@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#171226">
+<meta name="apple-mobile-web-app-title" content="Ordmagikern">
+<meta name="robots" content="noindex,nofollow">
+<title>Ordmagikern – träna till högskoleprovet</title>
+<meta name="claude:search" content="Övningsapp för högskoleprovets verbala del med delproven ORD, LÄS, MEK och ELF. Man spelar kort i ett fantasyinspirerat kortspel, får förklaringar och ser vad man behöver öva mer på.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d9d3e3;--ink:#1d1730;--card:#f6efdc;--cink:#221a10;--gold:#b08a2e;--ok:#1f6b3a;--no:#a3261d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171226;--ink:#eee6ff;--card:#e9dfc6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171226;--ink:#eee6ff;--card:#e9dfc6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Alegreya,Georgia,serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1,h2,h3{font-family:'Alegreya SC',Georgia,serif;margin:8px 0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--c,#555);border:6px solid #14100c;border-radius:16px;padding:8px;color:var(--cink)}
+button.card{min-height:190px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.bar,.box{background:var(--card);border:2px solid var(--gold);border-radius:8px;padding:6px 10px;color:var(--cink)}
+.bar{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.art{flex:1;min-height:70px;border:2px solid var(--gold);display:grid;place-items:center;font:700 44px 'Alegreya SC',serif;color:#fff;background:radial-gradient(circle at 50% 35%,#fff6,transparent 45%),repeating-conic-gradient(#0003 0 12deg,transparent 0 24deg)}
+.box{margin-top:8px}
+.text{white-space:pre-line;max-height:38vh;overflow:auto}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid #8a7a55;border-radius:8px;background:#fffaf0;color:var(--cink)}
+.opt.ok{background:var(--ok);color:#fff}.opt.no{background:var(--no);color:#fff}
+.btn{padding:10px 16px;border:2px solid var(--gold);border-radius:24px;background:#2b1f47;color:#fff;margin:4px 4px 4px 0}
+.meter{height:12px;background:#0004;border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--c,var(--gold))}
+.card{border:9px solid #0d0a08;border-radius:18px;box-shadow:inset 0 0 0 2px #e8d9a8,inset 0 0 30px #0007,0 6px 14px #0006;background-image:repeating-linear-gradient(115deg,#fff1 0 2px,#0001 2px 5px);overflow-wrap:anywhere;hyphens:auto;min-width:0}
+button.card{padding:8px;gap:4px}
+.bar{align-items:center;flex-wrap:wrap;min-width:0;border-radius:12px/50%;font-size:15px;line-height:1.2;box-shadow:0 2px 3px #0006}
+.gem{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 70%);border:1px solid #000}
+.art{display:block;padding:0;background:none;border:3px solid #3a2c12;line-height:0}.art svg{width:100%;height:100%;min-height:90px}
+.flavor{display:block;font-style:italic;font-size:14px;line-height:1.3;background:var(--card);border:2px solid var(--gold);padding:6px;min-height:64px}
+.pt{align-self:flex-end;background:var(--card);border:2px solid var(--gold);border-radius:8px;padding:0 10px;font-weight:700;font-size:15px}
+.box h2{font-size:20px}
+textarea{max-width:100%}
+main{padding-bottom:90px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#171226;border-top:2px solid var(--gold)}
+nav button{flex:1;max-width:200px;min-height:48px;background:none;border:0;border-radius:10px;color:#eee6ff;font-weight:700}
+nav button[aria-current]{background:var(--gold);color:#171226}
+.opt{min-height:48px}
+.wide{display:block;width:100%;min-height:52px;margin:8px 0}
+.score{font:700 56px 'Alegreya SC',serif;text-align:center;line-height:1.1}
+</style>
+</head>
+<body><main id="app"></main>
+<nav aria-label="Meny"><button id="n0" onclick="home()">Spela</button><button id="n1" onclick="stats()">Scoreboard</button><button id="n2">Synk</button></nav>
+<script>
+const DECKS={
+ORD:{n:'Ordförståelse',s:'Svenska',c:'#2563a8',g:'Ord',t:18},
+MEK:{n:'Menings\u00adkomplettering',s:'Svenska',c:'#b0402b',g:'Mek',t:48},
+LAS:{n:'Läsförståelse',s:'Svenska',c:'#2f7d4a',g:'Läs',t:132},
+ELF:{n:'English reading',s:'Engelska',c:'#6d3f9c',g:'Elf',t:132}};
+// Rätt svar står alltid först; alternativen blandas när de visas.
+const Q=[];
+const FL={ORD:'Den som äger ordet äger striden.',MEK:'Varje lucka har sin nyckel.',LAS:'Svaret gömmer sig mellan raderna.',ELF:'New lands, new tongues.'};
+const SHAPE={ORD:'<path d="M0 45q15-10 30 0t30 0t30 0t30 0V70H0Z" fill="#0b2d55"/><circle cx="85" cy="20" r="10" fill="#eaf6ff"/>',MEK:'<path d="M0 70L35 25l18 22 22-35 45 58Z" fill="#3b1009"/><path d="M75 12l10 13-9-3-8 6Z" fill="#ffb02e"/>',LAS:'<circle cx="25" cy="18" r="9" fill="#fff3b0"/><path d="M10 70l18-40 18 40ZM40 70L62 15l22 55ZM80 70l17-35 17 35Z" fill="#0f3320"/>',ELF:'<path d="M45 70V30l6 8 6-18 6 18 6-8v40Z" fill="#1c0d30"/><circle cx="95" cy="18" r="11" fill="#f1e6ff"/><circle cx="100" cy="15" r="10" fill="#6d3f9c"/><path d="M0 70q60-22 120 0Z" fill="#2e1650"/>'};
+const art=(k,c)=>`<svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="70" fill="${c}"/><rect width="120" height="35" fill="#fff" opacity=".15"/>${SHAPE[k]}</svg>`;
+`efemär|kortvarig|evig|blek|luftig|sällsynt
+lakonisk|fåordig|slö|bitter|högtravande|likgiltig
+prekär|vansklig|noggrann|värdefull|tillfällig|stel
+frugal|enkel och sparsam|fruktig|riklig|kylig|vänlig
+ambivalent|kluven|tvåhänt|ointresserad|mångsidig|högljudd
+pittoresk|målerisk|löjlig|omodern|färglös|trång
+redundant|överflödig|motsägelsefull|upprörd|bristfällig|återhållsam
+obsolet|föråldrad|oklar|envis|okänd|förbjuden
+incitament|drivkraft|hinder|händelse|anklagelse|inledning
+vederhäftig|trovärdig|motbjudande|häftig|hämndlysten|envis
+sporadisk|då och då förekommande|ihållande|plötsligt våldsam|förutsägbar|grundlig
+implicit|underförstådd|inblandad|uttalad|invecklad|oundviklig
+apati|likgiltighet|motvilja|medkänsla|hunger|yrsel
+diskrepans|bristande överensstämmelse|diskretion|meningsutbyte|urskiljning|nedvärdering
+nit|iver|avund|list|försiktighet|tröghet
+försonlig|villig att förlikas|ångerfull|ensam|likgiltig|bestraffande
+tillskansa sig|orättmätigt lägga beslag på|skaffa med möda|gömma sig|klä ut sig|skänka bort
+adekvat|lämplig|jämnstor|överdriven|exakt likadan|vardaglig
+hörsamma|lyda|avlyssna|ryktas|tiga om|ifrågasätta
+anamma|ta till sig|förbanna|avvisa|härma på skoj|efterfråga
+skönja|urskilja|försköna|gissa|skona|döma strängt
+extrapolera|dra slutsatser utöver kända data|utesluta extremvärden|förklara utförligt|byta ut|sammanfatta
+prokrastinera|skjuta upp|förutsäga|överdriva|skynda på|protestera
+kongruent|överensstämmande|sammanhängande i tid|motstridig|lyckad|ungefärlig`.split('\n').forEach(l=>{const[w,...o]=l.split('|');Q.push({d:'ORD',id:w,q:w,o,k:'Ordkunskap',e:`”${w}” betyder ${o[0]}.`})});
+function add(d,k,q,o,e,x){Q.push({d,k,q,o:o.split('|'),e,x,id:d+q})}
+const M='Sammanhang';
+add('MEK',M,'Forskaren var noga med att påpeka att resultaten var ___ och att inga säkra slutsatser kunde dras förrän studien ___.','preliminära – upprepats|definitiva – publicerats|entydiga – avslutats|preliminära – förkastats','Inga säkra slutsatser ännu: preliminära, och de måste upprepas.');
+add('MEK',M,'Trots att förslaget till en början möttes av ___ vann det så småningom ___ även bland de mest skeptiska.','motstånd – gehör|bifall – kritik|jubel – stöd|tystnad – avslag','”Trots” och ”skeptiska” kräver en vändning från nej till ja.');
+add('MEK',M,'Språket är inte ___; nya ord tillkommer ständigt medan andra faller i ___.','statiskt – glömska|levande – bruk|föränderligt – onåd|enhetligt – smaken','Fast uttryck: falla i glömska.');
+add('MEK',M,'Kommunens besparingar var knappast ___: de slog hårdast mot dem som redan hade minst ___.','rättvisa – marginaler|kännbara – behov|planerade – inflytande|orättvisa – resurser','De svagaste drabbades, alltså knappast rättvisa.');
+add('MEK',M,'Författarens stil är så ___ att varje överflödigt ord tycks ha ___.','avskalad – rensats bort|ordrik – lagts till|snårig – förklarats|knapphändig – betonats','Inga överflödiga ord betyder en avskalad stil.');
+add('MEK',M,'Att två företeelser ___ innebär inte nödvändigtvis att den ena ___ den andra.','samvarierar – orsakar|liknar – utesluter|förekommer – beskriver|skiljs – påverkar','Samband är inte samma sak som orsak.');
+const A='Nattens ljus\nNär städer byter till starkare gatubelysning motiveras det ofta med trygghet. Men ljuset påverkar också annat än människor. Många nattaktiva insekter dras till lampor och kretsar kring dem tills de är utmattade. Fladdermöss reagerar olika: några snabba arter jagar gärna vid lyktorna, medan ljusskyggare arter undviker upplysta stråk och därmed kan få sina jaktmarker avskurna. Enkla åtgärder, som att rikta ljuset nedåt och dämpa det sent på natten, kan minska skadan utan att gatorna blir mörka.';
+add('LAS','Huvudtanke','Vad vill skribenten framför allt säga?','Belysningens skador på djurlivet kan mildras med enkla medel|Gatubelysning bör tas bort|Trygghet är ett svagt argument|Fladdermöss gynnas av mer ljus','Texten beskriver problemet och avslutar med en lösning.',A);
+add('LAS','Detalj','Vad sägs om fladdermöss?','Arterna påverkas på olika sätt|Alla undviker ljus|De utmattas kring lamporna|De har slutat jaga insekter','Snabba arter jagar vid lyktor, ljusskygga undviker dem.',A);
+add('LAS','Slutsats','En upplyst väg genom en skog kan enligt texten främst','skilja vissa fladdermöss från deras jaktmarker|öka antalet insektsarter|göra alla fladdermöss till dagdjur|sakna betydelse för djuren','Ljusskygga arter undviker upplysta stråk.',A);
+const B='Att minnas genom att hämta fram\nMånga elever förbereder sig genom att läsa samma sidor gång på gång. Det känns effektivt, eftersom texten blir alltmer bekant. Bekantskap är dock inte detsamma som kunskap. Den som i stället lägger undan boken och försöker återge innehållet upplever ofta arbetet som trögare och resultatet som sämre. Ändå visar minnesforskningen att just detta mödosamma framplockande brukar ge bättre behållning på sikt.';
+add('LAS','Huvudtanke','Vilken rubrik sammanfattar textens poäng bäst?','Det som känns svårt kan ge mest|Läs mer, lär mer|Minnet går inte att träna|Böcker har spelat ut sin roll','Framplockning känns trögt men fungerar bättre.',B);
+add('LAS','Slutsats','Varför kan omläsning vara vilseledande?','Igenkänning kan misstas för kunskap|Texten glöms omedelbart|Den tar alltid för kort tid|Den gör texten svårare','”Bekantskap är inte detsamma som kunskap.”',B);
+add('LAS','Ordbetydelse','Vad avses med ”behållning” i texten?','Hur mycket man kommer ihåg|Hur roligt man har|Hur snabbt man läser|Hur många sidor man hinner','Här handlar det om vad som finns kvar i minnet.',B);
+const C='Rewilding\nAdvocates of rewilding argue that damaged landscapes recover best when people step back and let natural processes resume, sometimes after returning species that have disappeared. The idea is appealing, yet it is seldom as simple as leaving land alone. Farmers living nearby may bear costs, such as lost livestock, while the benefits are spread across society. Projects that ignore this imbalance tend to meet fierce resistance, however sound their ecology may be.';
+add('ELF','Huvudtanke','What is the main point?','Rewilding must take local costs into account|Rewilding is ecologically unsound|Farmers benefit most from rewilding|Land should never be managed','The text stresses the unequal burden on neighbours.',C);
+add('ELF','Detalj','Who mainly gains from rewilding, according to the text?','Society at large|Nearby farmers|Livestock owners|Only scientists','Benefits are ”spread across society”.',C);
+add('ELF','Ordbetydelse','”Sound” in the last sentence is closest in meaning to','well-founded|noisy|popular|expensive','Sound = solid, well-founded.',C);
+const D='Boredom\nBoredom has a poor reputation, and most of us reach for a phone at its first hint. Some psychologists suggest that this may be hasty. Like a mild pain, boredom signals that our current activity is not rewarding and nudges us to seek something better. Silencing the signal with effortless entertainment might relieve the discomfort without prompting any real change.';
+add('ELF','Slutsats','The author would most likely agree that','constant distraction may keep us from doing something more meaningful|boredom is a medical condition|phones cure boredom for good|bored people should simply wait','Easy entertainment removes the signal without change.',D);
+add('ELF','Detalj','Why is boredom compared to mild pain?','Both signal that something should change|Both require treatment|Both are caused by phones|Both disappear with age','It nudges us to seek something better.',D);
+add('ELF','Meningskomplettering','The evidence is ___; it would be premature to draw firm conclusions.','inconclusive|compelling|overwhelming|irrefutable','Premature to conclude means the evidence is inconclusive.');
+add('ELF','Meningskomplettering','The new rules were meant to ___ bureaucracy, but instead they added another layer of it.','curb|foster|praise|mimic','Curb = begränsa.');
+
+// Databas (Firebase Firestore). Fyll i båda för automatisk synk.
+const FIREBASE_PROJECT='magikern';
+const FIREBASE_KEY='AIzaSyA5u5pufnW3TLR_sUR4hhoDqb2sZ8za8DI';
+const DB=!!(FIREBASE_PROJECT&&FIREBASE_KEY);
+const KEY='ordmagikern-v1';let S={};
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{store();if(DB)syncDb()};
+let CODE='',STATUS='';try{CODE=localStorage.getItem(KEY+'-code')||''}catch(e){}
+function merge(d){let n=0;if(d&&typeof d=='object')Q.forEach(q=>{const a=d[q.id],b=S[q.id];if(a&&Number.isFinite(a.r)&&Number.isFinite(a.w)&&(!b||a.r+a.w>b.r+b.w)){S[q.id]={r:a.r,w:a.w,last:!!a.last};n++}});if(d&&Array.isArray(d._h)){const m=new Map([...(S._h||[]),...d._h.filter(h=>h&&Number.isFinite(h.t)&&Number.isFinite(h.ok)&&Number.isFinite(h.n)&&['Provduell',...Object.values(DECKS).map(x=>x.n)].includes(h.k))].map(h=>[h.t,h]));S._h=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,20)}store();return n}
+const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/progress/${encodeURIComponent(CODE)}?key=${FIREBASE_KEY}`;
+async function loadDb(){const r=await fetch(docUrl(),{cache:'no-store'});if(r.status==404)return null;if(!r.ok)throw Error(r.status);const j=await r.json();return JSON.parse(j.fields.data.stringValue)}
+async function saveDb(){const r=await fetch(docUrl(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(S)}}})});if(!r.ok)throw Error(r.status)}
+let queue=Promise.resolve();
+function syncDb(){return queue=queue.then(async()=>{if(!CODE)return;try{merge(await loadDb());await saveDb();STATUS='Sparat i databasen.'}catch(e){STATUS='Kunde inte nå databasen. Resultaten finns kvar på den här enheten.'}})}
+function newCode(){return[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function keepCode(){try{localStorage.setItem(KEY+'-code',CODE)}catch(e){}}
+function dbView(){el(`<h1>Synka enheter</h1><p>Din synkkod (samma kod på alla dina enheter):</p><input id="code" style="width:100%;font:inherit" aria-label="Synkkod"><button class="btn" onclick="useCode()">Använd koden</button><p id="msg" aria-live="polite">${STATUS}</p>`,2);document.getElementById('code').value=CODE}
+async function useCode(){const v=document.getElementById('code').value.trim(),m=document.getElementById('msg');if(!/^[0-9a-f]{24}$/.test(v)){m.textContent='Koden stämmer inte. Kopiera hela koden.';return}CODE=v;keepCode();await syncDb();m.textContent=STATUS}
+const app=document.getElementById('app');let R,timer;
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const el=(h,tab=0)=>{app.innerHTML=h;scrollTo(0,0);[0,1,2].forEach(i=>{const b=document.getElementById('n'+i);i==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})};
+const leave=f=>{clearInterval(timer);f()};
+const ranked=()=>Object.keys(DECKS).map(k=>({k,s:stat(q=>q.d==k)})).sort((a,b)=>(a.s.p??101)-(b.s.p??101));
+const weakest=()=>Object.keys(DECKS).find(k=>!stat(q=>q.d==k).seen)||ranked()[0].k;
+const stat=f=>{let r=0,w=0,seen=0,n=0;Q.filter(f).forEach(q=>{n++;const s=S[q.id];if(s){seen++;r+=s.r;w+=s.w}});return{r,w,seen,n,p:r+w?Math.round(100*r/(r+w)):null}};
+function home(){clearInterval(timer);const t=stat(()=>1);
+el(`<h1>Ordmagikern</h1><div>Nivå ${1+Math.floor(t.r/15)} · ${t.r*10} erfarenhetspoäng</div><button class="btn wide" onclick="start(weakest())">Öva det du behöver mest: ${DECKS[weakest()].n}</button><button class="btn wide" onclick="start('ALL')">Provduell med tid</button><div class="decks">${Object.entries(DECKS).map(([k,d])=>{const s=stat(q=>q.d==k);return`<button class="card" style="--c:${d.c}" onclick="start('${k}')"><span class="bar"><span>${d.n}</span><i class="gem"></i></span><span class="art">${art(k,d.c)}</span><span class="bar">Delprov – ${d.s}</span><span class="flavor">${FL[k]}</span><span class="pt">${s.p==null?'Ny lek':s.p+' % rätt'}</span></button>`}).join('')}</div>
+`)}
+function sync(){el(`<h1>Flytta resultat</h1><p>1. Kopiera koden på den här enheten och skicka den till dig själv.<br>2. Öppna appen på den andra enheten, klistra in koden och hämta.</p><textarea id="out" readonly rows="4" style="width:100%" aria-label="Din kod"></textarea><button class="btn" onclick="copyCode()">Kopiera koden</button><textarea id="in" rows="4" style="width:100%" aria-label="Klistra in kod" placeholder="Klistra in kod här"></textarea><button class="btn" onclick="load()">Hämta resultat</button><p id="msg" aria-live="polite"></p>`,2);document.getElementById('out').value=JSON.stringify(S)}
+function copyCode(){const t=document.getElementById('out'),m=document.getElementById('msg'),fail=()=>{t.select();m.textContent='Markera texten och kopiera den själv.'};try{navigator.clipboard.writeText(t.value).then(()=>m.textContent='Koden är kopierad.',fail)}catch(e){fail()}}
+function load(){const m=document.getElementById('msg');let d;try{d=JSON.parse(document.getElementById('in').value.trim())}catch(e){}if(!d||typeof d!='object'){m.textContent='Koden gick inte att läsa. Kopiera hela koden och försök igen.';return}let n=0;Q.forEach(q=>{const a=d[q.id],b=S[q.id];if(a&&Number.isFinite(a.r)&&Number.isFinite(a.w)&&(!b||a.r+a.w>b.r+b.w)){S[q.id]={r:a.r,w:a.w,last:!!a.last};n++}});save();document.getElementById('out').value=JSON.stringify(S);m.textContent=n?`Hämtade resultat för ${n} kort.`:'Inget nytt att hämta.'}
+function start(k){let l;
+if(k=='ALL')l=Object.keys(DECKS).flatMap(d=>mix(Q.filter(q=>q.d==d)).slice(0,d=='ORD'?8:6));
+else{const pri=q=>{const s=S[q.id];return !s?1:s.last?2:0};l=mix(Q.filter(q=>q.d==k)).sort((a,b)=>pri(a)-pri(b)).slice(0,10);if(k=='LAS'||k=='ELF')l.sort((a,b)=>(a.x||'').localeCompare(b.x||''))}
+R={l,i:0,ok:0,exam:k=='ALL',miss:[],left:Math.round(l.reduce((a,q)=>a+DECKS[q.d].t,0))};
+clearInterval(timer);if(R.exam)timer=setInterval(()=>{R.left--;const c=document.getElementById('clk');if(c)c.textContent=clock();if(R.left<=0)end()},1000);show()}
+const clock=()=>Math.floor(R.left/60)+':'+String(R.left%60).padStart(2,'0');
+function show(){const q=R.l[R.i];if(!q)return end();const d=DECKS[q.d];R.opts=mix(q.o);R.done=false;
+el(`<button class="btn" onclick="home()">Till lekarna</button>${R.exam?` <b id="clk">${clock()}</b>`:''}<div class="card" style="--c:${d.c}"><div class="bar"><span>${d.n}</span><span>${R.i+1}/${R.l.length}</span></div>
+<div class="meter"><i style="width:${100*R.i/R.l.length}%"></i></div>${q.x?`<div class="box text">${q.x}</div>`:''}<div class="box"><h2>${q.q}</h2>${R.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}<div id="fb" aria-live="polite"></div></div></div>`)}
+function pick(i){if(R.done)return;R.done=true;const q=R.l[R.i],right=R.opts[i]==q.o[0],s=S[q.id]||(S[q.id]={r:0,w:0});
+right?(s.r++,R.ok++):(s.w++,R.miss.push(q));s.last=right;save();
+if(R.exam){R.i++;return show()}
+document.querySelectorAll('.opt').forEach((b,j)=>{if(R.opts[j]==q.o[0]){b.classList.add('ok');b.textContent='✓ '+b.textContent}else if(j==i){b.classList.add('no');b.textContent='✗ '+b.textContent}});
+document.getElementById('fb').innerHTML=`<p><b>${right?'Träff!':'Kontrad.'}</b> ${q.e}</p><button class="btn" onclick="R.i++;show()">Nästa kort</button>`}
+function end(){clearInterval(timer);if(!R.saved){R.saved=true;S._h=[{t:Date.now(),k:R.exam?'Provduell':DECKS[R.l[0].d].n,ok:R.ok,n:R.l.length},...(S._h||[])].slice(0,20);save()}el(`<h1>${R.ok==R.l.length?'Felfri seger!':'Duellen är slut'}</h1><h2>${R.ok} av ${R.l.length} rätt</h2>${R.miss.map(q=>`<div class="box"><b>${q.q}</b><br>Rätt: ${q.o[0]}. ${q.e}</div>`).join('')}<p><button class="btn" onclick="home()">Till lekarna</button></p>`)}
+function row(name,s,c){const few=s.r+s.w<5,v=s.p==null?'inte tränat':few?'för få svar':s.p>=90?'stark':s.p>=70?'nästan där':'öva mer';return`<div class="box" style="--c:${c}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${name}</b><span>${s.p==null?'–':s.p+' %'} · ${v}</span></div><div class="meter"><i style="width:${s.p||0}%"></i></div><small>${s.seen} av ${s.n} kort spelade</small></div>`}
+function stats(){clearInterval(timer);const t=stat(()=>1),bad=Q.filter(q=>S[q.id]&&!S[q.id].last);
+const skills=[...new Set(Q.map(q=>q.k))].map(k=>({k,s:stat(q=>q.k==k)})),judged=skills.filter(x=>x.s.r+x.s.w>=5);
+const list=f=>judged.filter(f).sort((a,b)=>b.s.p-a.s.p).map(x=>`${x.k} (${x.s.p} %)`).join('<br>');
+el(`<h1>Scoreboard</h1><div class="box"><div class="score">${t.p==null?'–':t.p+' %'}</div><div style="text-align:center">rätt av ${t.r+t.w} svar</div></div>
+<div class="box"><h3>Bra på</h3>${list(x=>x.s.p>=80)||'Spela fler kort så visas dina styrkor här.'}</div><div class="box"><h3>Behöver öva mer på</h3>${list(x=>x.s.p<80)||(judged.length?'Inget under 80 % just nu.':'Syns efter minst fem svar inom ett område.')}</div>
+<h2>Delprov, svagast först</h2>${ranked().map(({k,s})=>row(DECKS[k].n,s,DECKS[k].c)+`<button class="btn" onclick="start('${k}')">Öva ${DECKS[k].n}</button>`).join('')}
+<h2>Förmågor</h2>${skills.map(x=>row(x.k,x.s,'#b08a2e')).join('')}
+<h2>Senaste dueller</h2><div class="box">${(S._h||[]).slice(0,8).map(h=>`${new Date(h.t).toLocaleDateString('sv-SE')} · ${h.k}: ${h.ok}/${h.n}`).join('<br>')||'Inga avslutade dueller än.'}</div>
+<h2>Öva igen</h2><div class="box">${bad.map(q=>q.d=='ORD'?`${q.q} = ${q.o[0]}`:q.q).join('<br>')||'Inga missade kort just nu.'}</div>`,1)}
+document.getElementById('n2').onclick=()=>leave(DB?dbView:sync);
+home();
+if(DB){if(!CODE){CODE=newCode();keepCode()}syncDb().then(()=>{if(app.querySelector('.decks'))home()})}
+</script></body></html>
