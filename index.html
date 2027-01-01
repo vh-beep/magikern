@@ -162,11 +162,11 @@ async function useCode(){const v=document.getElementById('code').value.trim(),m=
 const app=document.getElementById('app');let R,timer;
 const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const el=(h,tab=0)=>{app.innerHTML=h;scrollTo(0,0);[0,1,2].forEach(i=>{const b=document.getElementById('n'+i);i==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})};
-const leave=f=>{clearInterval(timer);f()};
+const leave=f=>{commit();clearInterval(timer);f()};
 const ranked=()=>Object.keys(DECKS).map(k=>({k,s:stat(q=>q.d==k)})).sort((a,b)=>(a.s.p??101)-(b.s.p??101));
 const weakest=()=>Object.keys(DECKS).find(k=>!stat(q=>q.d==k).seen)||ranked()[0].k;
 const stat=f=>{let r=0,w=0,seen=0,n=0;Q.filter(f).forEach(q=>{n++;const s=S[q.id];if(s){seen++;r+=s.r;w+=s.w}});return{r,w,seen,n,p:r+w?Math.round(100*r/(r+w)):null}};
-function home(){clearInterval(timer);const t=stat(()=>1);
+function home(){commit();clearInterval(timer);const t=stat(()=>1);
 el(`<h1>Magikern</h1><div>Nivå ${1+Math.floor(t.r/15)} · ${t.r*10} erfarenhetspoäng</div><button class="btn wide" onclick="start(weakest())">Öva det du behöver mest: ${DECKS[weakest()].n}</button><button class="btn wide" onclick="start('ALL')">Provduell med tid</button><button class="btn wide" onclick="realView()">Riktiga prov</button><div class="decks">${Object.entries(DECKS).map(([k,d])=>{const s=stat(q=>q.d==k);return`<button class="card" style="--c:${d.c}" onclick="openDeck('${k}')"><span class="bar"><span>${d.n}</span><i class="gem"></i></span><span class="art">${art(k,d.c)}</span><span class="bar">Delprov – ${d.s}</span><span class="flavor">${FL[k]}</span><span class="pt">${s.p==null?'Ny lek':s.p+' % rätt'}</span></button>`}).join('')}</div>
 `)}
 function sync(){el(`<h1>Flytta resultat</h1><p>1. Kopiera koden på den här enheten och skicka den till dig själv.<br>2. Öppna appen på den andra enheten, klistra in koden och hämta.</p><textarea id="out" readonly rows="4" style="width:100%" aria-label="Din kod"></textarea><button class="btn" onclick="copyCode()">Kopiera koden</button><textarea id="in" rows="4" style="width:100%" aria-label="Klistra in kod" placeholder="Klistra in kod här"></textarea><button class="btn" onclick="load()">Hämta resultat</button><p id="msg" aria-live="polite"></p>`,2);document.getElementById('out').value=JSON.stringify(S)}
@@ -179,20 +179,25 @@ function logReal(){const v=document.getElementById('pts').value,n=+document.getE
 function start(k,lek){let l;
 if(k=='ALL')l=Object.keys(DECKS).flatMap(d=>mix(Q.filter(q=>q.d==d&&q.k!='Engelska ord')).slice(0,d=='ORD'?8:6));
 else{const pri=q=>{const s=S[q.id];return !s?1:s.last?2:0};l=mix(Q.filter(q=>q.d==k&&(!lek||q.lek==lek))).sort((a,b)=>pri(a)-pri(b)).slice(0,10);if(k=='LAS'||k=='ELF')l.sort((a,b)=>(a.x||'').localeCompare(b.x||''))}
-R={l,i:0,ok:0,exam:k=='ALL',miss:[],left:Math.round(l.reduce((a,q)=>a+DECKS[q.d].t,0))};
+commit();R={from:k=='ALL'?null:k,l,i:0,ok:0,exam:k=='ALL',miss:[],left:Math.round(l.reduce((a,q)=>a+DECKS[q.d].t,0))};
 clearInterval(timer);if(R.exam)timer=setInterval(()=>{R.left--;const c=document.getElementById('clk');if(c)c.textContent=clock();if(R.left<=0)end()},1000);show()}
 const clock=()=>Math.floor(R.left/60)+':'+String(R.left%60).padStart(2,'0');
 function show(){const q=R.l[R.i];if(!q)return end();const d=DECKS[q.d];R.opts=mix(q.o);R.done=false;
-el(`<button class="btn" onclick="home()">Till lekarna</button>${R.exam?` <b id="clk">${clock()}</b>`:''}<div class="card" style="--c:${d.c}"><div class="bar"><span>${d.n}</span><span>Liv ${Math.max(0,20-2*R.miss.length)} · Kort ${R.i+1}/${R.l.length}</span></div>
+el(`<button class="btn" onclick="back()">← Tillbaka</button>${pending?'<button class="btn" onclick="undo()">Ångra senaste svar</button>':''}${R.exam?` <b id="clk">${clock()}</b>`:''}<div class="card" style="--c:${d.c}"><div class="bar"><span>${d.n}</span><span>Liv ${Math.max(0,20-2*R.miss.length)} · Kort ${R.i+1}/${R.l.length}</span></div>
 <div class="meter"><i style="width:${100*R.i/R.l.length}%"></i></div>${q.x?`<div class="box text">${q.x}</div>`:''}<div class="box"><h2>${q.q}</h2>${R.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}<div id="fb" aria-live="polite"></div></div></div>`)}
-function pick(i){if(R.done)return;R.done=true;const q=R.l[R.i],right=R.opts[i]==q.o[0],s=S[q.id]||(S[q.id]={r:0,w:0});
-right?(s.r++,R.ok++):(s.w++,R.miss.push(q));s.last=right;save();
+let pending=null;
+function commit(){if(!pending)return;const{q,right}=pending;pending=null;const s=S[q.id]||(S[q.id]={r:0,w:0});right?s.r++:s.w++;s.last=right;save()}
+function undo(){if(!pending)return;pending.right?R.ok--:R.miss.pop();R.i=pending.i;pending=null;show()}
+function back(){commit();clearInterval(timer);R.from&&Q.some(q=>q.d==R.from&&q.lek)?openDeck(R.from):home()}
+addEventListener('pagehide',commit);addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')commit()});
+function pick(i){if(R.done)return;R.done=true;const q=R.l[R.i],right=R.opts[i]==q.o[0];
+commit();right?R.ok++:R.miss.push(q);pending={q,right,i:R.i};
 if(R.exam){R.i++;return show()}
 document.querySelectorAll('.opt').forEach((b,j)=>{if(R.opts[j]==q.o[0]){b.classList.add('ok');b.textContent='✓ '+b.textContent}else if(j==i){b.classList.add('no');b.textContent='✗ '+b.textContent}});
-document.getElementById('fb').innerHTML=`<p><b>${right?'Träff!':'Kontrad.'}</b> ${q.e}</p><button class="btn" onclick="R.i++;show()">Nästa kort</button>`}
-function end(){clearInterval(timer);if(!R.saved){R.saved=true;S._h=[{t:Date.now(),k:R.exam?'Provduell':DECKS[R.l[0].d].n,ok:R.ok,n:R.l.length},...(S._h||[])].slice(0,20);save()}el(`<h1>${R.ok==R.l.length?'Felfri seger!':'Duellen är slut'}</h1><h2>${R.ok} av ${R.l.length} rätt</h2>${R.miss.map(q=>`<div class="box"><b>${q.q}</b><br>Rätt: ${q.o[0]}. ${q.e}</div>`).join('')}<p><button class="btn" onclick="home()">Till lekarna</button></p>`)}
+document.getElementById('fb').innerHTML=`<p><b>${right?'Träff!':'Kontrad.'}</b> ${q.e}</p><button class="btn" onclick="R.i++;show()">Nästa kort</button><button class="btn" onclick="undo()">Ångra svaret</button>`}
+function end(){commit();clearInterval(timer);if(!R.saved){R.saved=true;S._h=[{t:Date.now(),k:R.exam?'Provduell':DECKS[R.l[0].d].n,ok:R.ok,n:R.l.length},...(S._h||[])].slice(0,20);save()}el(`<h1>${R.ok==R.l.length?'Felfri seger!':'Duellen är slut'}</h1><h2>${R.ok} av ${R.l.length} rätt</h2>${R.miss.map(q=>`<div class="box"><b>${q.q}</b><br>Rätt: ${q.o[0]}. ${q.e}</div>`).join('')}<p><button class="btn" onclick="home()">Till lekarna</button></p>`)}
 function row(name,s,c){const few=s.r+s.w<5,v=s.p==null?'inte tränat':few?'för få svar':s.p>=90?'stark':s.p>=70?'nästan där':'öva mer';return`<div class="box" style="--c:${c}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${name}</b><span>${s.p==null?'–':s.p+' %'} · ${v}</span></div><div class="meter"><i style="width:${s.p||0}%"></i></div><small>${s.seen} av ${s.n} kort spelade</small></div>`}
-function stats(){clearInterval(timer);const t=stat(()=>1),bad=Q.filter(q=>S[q.id]&&!S[q.id].last);
+function stats(){commit();clearInterval(timer);const t=stat(()=>1),bad=Q.filter(q=>S[q.id]&&!S[q.id].last);
 const skills=[...new Set(Q.map(q=>q.k))].map(k=>({k,s:stat(q=>q.k==k)})),judged=skills.filter(x=>x.s.r+x.s.w>=5);
 const list=f=>judged.filter(f).sort((a,b)=>b.s.p-a.s.p).map(x=>`${x.k} (${x.s.p} %)`).join('<br>');
 el(`<h1>Scoreboard</h1><div class="box"><div class="score">${t.p==null?'–':t.p+' %'}</div><div style="text-align:center">rätt av ${t.r+t.w} svar</div></div>
