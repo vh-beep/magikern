@@ -149,7 +149,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{store();if(DB)syncDb()};
 let CODE='',STATUS='';try{CODE=localStorage.getItem(KEY+'-code')||''}catch(e){}
-function merge(d){let n=0;if(d&&typeof d=='object')Q.forEach(q=>{const a=d[q.id],b=S[q.id];if(a&&Number.isFinite(a.r)&&Number.isFinite(a.w)&&(!b||a.r+a.w>b.r+b.w)){S[q.id]={r:a.r,w:a.w,last:!!a.last};n++}});if(d&&Array.isArray(d._h)){const m=new Map([...(S._h||[]),...d._h.filter(h=>h&&Number.isFinite(h.t)&&Number.isFinite(h.ok)&&Number.isFinite(h.n)&&['Provduell','Riktigt prov',...Object.values(DECKS).map(x=>x.n)].includes(h.k))].map(h=>[h.t,h]));S._h=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,20)}store();return n}
+function merge(d){let n=0;const theirs=d&&Number.isFinite(d._reset)?d._reset:0,mine=S._reset||0;if(theirs<mine)return 0;if(theirs>mine)S={_reset:theirs};if(d&&typeof d=='object')Q.forEach(q=>{const a=d[q.id],b=S[q.id];if(a&&Number.isFinite(a.r)&&Number.isFinite(a.w)&&(!b||a.r+a.w>b.r+b.w)){S[q.id]={r:a.r,w:a.w,last:!!a.last};n++}});if(d&&Array.isArray(d._h)){const m=new Map([...(S._h||[]),...d._h.filter(h=>h&&Number.isFinite(h.t)&&Number.isFinite(h.ok)&&Number.isFinite(h.n)&&['Provduell','Riktigt prov',...Object.values(DECKS).map(x=>x.n)].includes(h.k))].map(h=>[h.t,h]));S._h=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,20)}store();return n}
 const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/progress/${encodeURIComponent(CODE)}?key=${FIREBASE_KEY}`;
 async function loadDb(){const r=await fetch(docUrl(),{cache:'no-store'});if(r.status==404)return null;if(!r.ok)throw Error(r.status);const j=await r.json();return JSON.parse(j.fields.data.stringValue)}
 async function saveDb(){const r=await fetch(docUrl(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(S)}}})});if(!r.ok)throw Error(r.status)}
@@ -205,7 +205,10 @@ el(`<h1>Scoreboard</h1><div class="box"><div class="score">${t.p==null?'–':t.p
 <h2>Delprov, svagast först</h2>${ranked().map(({k,s})=>row(DECKS[k].n,s,DECKS[k].c)+`<button class="btn" onclick="start('${k}')">Öva ${DECKS[k].n}</button>`).join('')}
 <h2>Förmågor</h2>${skills.map(x=>row(x.k,x.s,'#b08a2e')).join('')}
 <h2>Senaste dueller</h2><div class="box">${(S._h||[]).slice(0,8).map(h=>`${new Date(h.t).toLocaleDateString('sv-SE')} · ${h.k}: ${h.ok}/${h.n}`).join('<br>')||'Inga avslutade dueller än.'}</div>
-<h2>Öva igen</h2><div class="box">${bad.map(q=>q.d=='ORD'?`${q.q} = ${q.o[0]}`:q.q).join('<br>')||'Inga missade kort just nu.'}</div>`,1)}
+<h2>Öva igen</h2><div class="box">${bad.map(q=>q.d=='ORD'?`${q.q} = ${q.o[0]}`:q.q).join('<br>')||'Inga missade kort just nu.'}</div>
+<div id="reset"><button class="btn wide" onclick="askReset()">Nollställ historik</button></div>`,1)}
+function askReset(){document.getElementById('reset').innerHTML='<div class="box"><p>Alla resultat, poäng och tidigare dueller raderas på alla enheter med samma synkkod. Det går inte att ångra.</p><button class="btn" onclick="resetAll()">Ja, radera allt</button><button class="btn" onclick="stats()">Avbryt</button></div>'}
+function resetAll(){pending=null;S={_reset:Date.now()};save();stats()}
 document.getElementById('n2').onclick=()=>leave(DB?dbView:sync);
 home();
 if(DB){if(!CODE){CODE=newCode();keepCode()}syncDb().then(()=>{if(app.querySelector('.decks'))home()})}
